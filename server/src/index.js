@@ -1,4 +1,5 @@
 const http = require("http");
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
@@ -187,11 +188,11 @@ async function seedMysql() {
 
 async function connectDatabase() {
   try {
-    const host = process.env.MYSQL_HOST || "127.0.0.1";
-    const port = Number(process.env.MYSQL_PORT || 3306);
-    const user = process.env.MYSQL_USER || "root";
-    const password = process.env.MYSQL_PASSWORD || "Parasnalawade12345";
-    const database = process.env.MYSQL_DATABASE || "dbms";
+    const host = process.env.MYSQL_HOST || process.env.MYSQLHOST || "127.0.0.1";
+    const port = Number(process.env.MYSQL_PORT || process.env.MYSQLPORT || 3306);
+    const user = process.env.MYSQL_USER || process.env.MYSQLUSER || "root";
+    const password = process.env.MYSQL_PASSWORD || process.env.MYSQLPASSWORD || "Parasnalawade12345";
+    const database = process.env.MYSQL_DATABASE || process.env.MYSQLDATABASE || "dbms";
 
     const serverConnection = await mysql.createConnection({ host, port, user, password, multipleStatements: false });
     await serverConnection.execute(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
@@ -448,6 +449,12 @@ app.patch("/api/appointments/:id/status", auth, adminOnly, async (req, res) => {
 
 io.on("connection", (socket) => {
   getAppointments().then((appointments) => socket.emit("queue:update", appointments));
+});
+
+const clientDistPath = path.join(__dirname, "../../dist");
+app.use(express.static(clientDistPath));
+app.get(/^(?!\/api).*/, (req, res) => {
+  res.sendFile(path.join(clientDistPath, "index.html"));
 });
 
 connectDatabase().then(() => {
