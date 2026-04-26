@@ -194,19 +194,27 @@ async function connectDatabase() {
     const password = process.env.MYSQL_PASSWORD || process.env.MYSQLPASSWORD || "Parasnalawade12345";
     const database = process.env.MYSQL_DATABASE || process.env.MYSQLDATABASE || "dbms";
 
-    const serverConnection = await mysql.createConnection({ host, port, user, password, multipleStatements: false });
-    await serverConnection.execute(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
-    await serverConnection.end();
+    if (process.env.MYSQL_URL) {
+      db = await mysql.createPool({
+        uri: process.env.MYSQL_URL,
+        waitForConnections: true,
+        connectionLimit: 10
+      });
+    } else {
+      const serverConnection = await mysql.createConnection({ host, port, user, password, multipleStatements: false });
+      await serverConnection.execute(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
+      await serverConnection.end();
 
-    db = await mysql.createPool({
-      host,
-      port,
-      user,
-      password,
-      database,
-      waitForConnections: true,
-      connectionLimit: 10
-    });
+      db = await mysql.createPool({
+        host,
+        port,
+        user,
+        password,
+        database,
+        waitForConnections: true,
+        connectionLimit: 10
+      });
+    }
 
     await createSchema();
     await seedMysql();
