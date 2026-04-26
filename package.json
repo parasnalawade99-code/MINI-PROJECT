@@ -6,6 +6,7 @@
     "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "server:dev": "nodemon server/src/index.js",
     "client:dev": "vite --host 127.0.0.1 --port 5173 client",
+    "postinstall": "npm run build",
     "start": "npm run build && node server/src/index.js",
     "build": "vite build client",
     "preview": "vite preview --host 127.0.0.1 --port 4173 client"
