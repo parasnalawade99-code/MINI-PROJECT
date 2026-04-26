@@ -12,16 +12,12 @@ const PORT = process.env.PORT || 4000;
 const JWT_SECRET = process.env.JWT_SECRET || "medislot-dev-secret";
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://127.0.0.1:5173";
 const VALID_STATUSES = ["booked", "checked-in", "serving", "completed", "cancelled"];
-const allowedOrigins = new Set([
-  CLIENT_ORIGIN,
-  "http://127.0.0.1:5173",
-  "http://localhost:5173",
-  "http://127.0.0.1:4173",
-  "http://localhost:4173"
-]);
+const localOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    if (!origin || origin === CLIENT_ORIGIN || localOriginPattern.test(origin)) {
+      return callback(null, true);
+    }
     return callback(new Error(`Origin ${origin} is not allowed by CORS`));
   },
   credentials: true
