@@ -460,9 +460,14 @@ io.on("connection", (socket) => {
 });
 
 const clientDistPath = path.join(__dirname, "../../dist");
+const clientIndexPath = path.join(clientDistPath, "index.html");
 app.use(express.static(clientDistPath));
 app.get(/^(?!\/api).*/, (req, res) => {
-  res.sendFile(path.join(clientDistPath, "index.html"));
+  res.sendFile(clientIndexPath, (error) => {
+    if (error) {
+      res.status(500).send("MediSlot client build is missing. Run npm run build before starting the server.");
+    }
+  });
 });
 
 connectDatabase().then(() => {
